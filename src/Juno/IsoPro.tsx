@@ -42,7 +42,7 @@ const NEAT: V[] = [...Array(4)].map((_, i) => [CLU.x - 0.3 + (i % 2) * 0.6, CLU.
 const TANGLE: [number, number][] = [[0, 3], [1, 5], [2, 6], [3, 1], [4, 0], [5, 2], [6, 4], [0, 5], [2, 3]];
 
 // person figure in screen space at a projected base point
-const Figure: React.FC<{ p: [number, number]; s: number; op: number; senior?: boolean; lift?: number }> = ({ p, s, op, senior, lift = 0 }) => {
+export const Figure: React.FC<{ p: [number, number]; s: number; op: number; senior?: boolean; lift?: number }> = ({ p, s, op, senior, lift = 0 }) => {
   if (op <= 0.003) return null;
   const bw = 30 * s, bh = 52 * s, hr = 13 * s, y0 = p[1] - lift;
   const body = senior ? "url(#figG)" : "url(#figW)";
@@ -55,7 +55,7 @@ const Figure: React.FC<{ p: [number, number]; s: number; op: number; senior?: bo
 };
 
 // label tag (screen space)
-const Tag: React.FC<{ x: number; y: number; text: string; p: number; hi?: number }> = ({ x, y, text, p, hi = 0 }) => {
+export const Tag: React.FC<{ x: number; y: number; text: string; p: number; hi?: number }> = ({ x, y, text, p, hi = 0 }) => {
   if (p <= 0.003) return null;
   return <div style={{ position: "absolute", left: x, top: y, transform: `translate(-50%, -100%) translateY(${(1 - p) * 10}px)`, opacity: p,
     display: "flex", alignItems: "center", gap: 12, padding: "10px 18px 10px 14px", borderRadius: 12, whiteSpace: "nowrap",
