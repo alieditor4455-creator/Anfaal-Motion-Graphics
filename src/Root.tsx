@@ -15,6 +15,7 @@ import { JunoLogo, LOGO_FRAMES, LOGO_FPS } from "./Juno/Logo";
 import { JunoChips, CHIPS_FRAMES, CHIPS_FPS } from "./Juno/Chips";
 import { JunoChipsFlat } from "./Juno/ChipsFlat";
 import { JunoChipsDeck, JunoChipsIso, JunoChipsHero } from "./Juno/Chips3D";
+import { JunoLateCard, LATECARD_FRAMES, LATECARD_FPS } from "./Juno/LateCard";
 import { JunoLate, LATE_FRAMES, LATE_FPS } from "./Juno/Late";
 import { JunoBacklog, BACKLOG_FRAMES, BACKLOG_FPS } from "./Juno/IsoBacklog";
 import { JunoPro, PRO_FRAMES, PRO_FPS } from "./Juno/IsoPro";
@@ -41,6 +42,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="JunoChipsIso" component={JunoChipsIso} durationInFrames={CHIPS_FRAMES} fps={CHIPS_FPS} width={1080} height={1920} />
     <Composition id="JunoChipsHero" component={JunoChipsHero} durationInFrames={CHIPS_FRAMES} fps={CHIPS_FPS} width={1080} height={1920} />
     <Composition id="JunoChips" component={JunoChips} durationInFrames={CHIPS_FRAMES} fps={CHIPS_FPS} width={1080} height={1920} />
+    <Composition id="JunoLateCard" component={JunoLateCard} durationInFrames={LATECARD_FRAMES} fps={LATECARD_FPS} width={1080} height={1920} />
     <Composition id="JunoLate" component={JunoLate} durationInFrames={LATE_FRAMES} fps={LATE_FPS} width={1080} height={1920} />
     <Composition id="JunoBacklog" component={JunoBacklog} durationInFrames={BACKLOG_FRAMES} fps={BACKLOG_FPS} width={1080} height={1920} />
     <Composition id="JunoPro" component={JunoPro} durationInFrames={PRO_FRAMES} fps={PRO_FPS} width={1080} height={1920} />
