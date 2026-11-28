@@ -36,8 +36,8 @@ const CLU = { x: 1.55, y: -1.05 };                      // complex cluster centr
 const CLIENTS = [[2.15, 1.05], [1.55, 1.95], [0.7, 2.35]];
 const rng = (seed: number) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 const r = rng(17);
-const MESS: V[] = [...Array(7)].map(() => [CLU.x + (r() - 0.5) * 1.5, CLU.y + (r() - 0.5) * 1.5, r() * 0.9]);
-const NEAT: V[] = [...Array(7)].map((_, i) => [CLU.x - 0.9 + (i % 4) * 0.6, CLU.y - 0.3 + Math.floor(i / 4) * 0.6, 0]);
+const MESS: V[] = [...Array(4)].map(() => [CLU.x + (r() - 0.5) * 1.3, CLU.y + (r() - 0.5) * 1.3, 0.2 + r() * 0.6]);
+const NEAT: V[] = [...Array(4)].map((_, i) => [CLU.x - 0.3 + (i % 2) * 0.6, CLU.y - 0.3 + Math.floor(i / 2) * 0.6, 0]);
 const TANGLE: [number, number][] = [[0, 3], [1, 5], [2, 6], [3, 1], [4, 0], [5, 2], [6, 4], [0, 5], [2, 3]];
 
 // person figure in screen space at a projected base point
@@ -56,11 +56,11 @@ const Figure: React.FC<{ p: [number, number]; s: number; op: number; senior?: bo
 // label tag (screen space)
 const Tag: React.FC<{ x: number; y: number; text: string; p: number; hi?: number }> = ({ x, y, text, p, hi = 0 }) => {
   if (p <= 0.003) return null;
-  return <div style={{ position: "absolute", left: x, top: y, transform: `translate(-50%, -100%) translateY(${(1 - p) * 14}px) scale(${mix(0.92, 1, p)})`, opacity: p,
-    display: "flex", alignItems: "center", gap: 12, padding: "12px 22px 12px 16px", borderRadius: 14, whiteSpace: "nowrap",
-    background: `rgba(${mix(46, 18, hi)},${mix(52, 70, hi)},${mix(49, 56, hi)},.92)`, boxShadow: `inset 0 0 0 1.5px rgba(28,228,155,${0.3 + 0.5 * hi}), 0 12px 30px rgba(0,0,0,.4)`,
-    fontFamily: "Outfit", fontWeight: 500, fontSize: 30, color: "#F8F9FA", letterSpacing: "-0.01em" }}>
-    <span style={{ width: 12, height: 12, borderRadius: 99, background: GREEN, boxShadow: "0 0 10px rgba(28,228,155,.8)" }} />{text}
+  return <div style={{ position: "absolute", left: x, top: y, transform: `translate(-50%, -100%) translateY(${(1 - p) * 10}px)`, opacity: p,
+    display: "flex", alignItems: "center", gap: 12, padding: "10px 18px 10px 14px", borderRadius: 12, whiteSpace: "nowrap",
+    background: "rgba(40,46,43,.92)", boxShadow: `inset 0 0 0 1.5px rgba(28,228,155,${0.25 + 0.2 * hi}), 0 10px 24px rgba(0,0,0,.35)`,
+    fontFamily: "Outfit", fontWeight: 500, fontSize: 26, color: "#F8F9FA", letterSpacing: "-0.01em" }}>
+    <span style={{ width: 10, height: 10, borderRadius: 99, background: GREEN }} />{text}
   </div>;
 };
 
@@ -75,14 +75,14 @@ export const JunoPro: React.FC = () => {
   const cam: Cam = { S: base.S * k, cx: base.cx, cy: base.cy + mix(0, 30, end) };
 
   // phases
-  const tiers = [0, 1, 2].map((i) => pr(t, 0.55 + i * 0.22, 1.15 + i * 0.22, GLIDE));
-  const senIn = pr(t, 0.2, 0.8);
+  const tiers = [0, 1, 2].map((i) => pr(t, 0.45 + i * 0.25, 1.35 + i * 0.25, SIN));
+  const senIn = pr(t, 0.2, 1.0, SIN);
   const senZ = tiers.reduce((a, v) => a + v * TIER, 0);
-  const ret = pr(t, 1.65, 2.25, GLIDE), scan = pr(t, 1.95, 2.65, SIN), retCheck = pr(t, 2.55, 2.85, GLIDE);
-  const clu = pr(t, 2.7, 3.15, GLIDE), solve = pr(t, 3.55, 4.25, MOVE);
-  const cli = [0, 1, 2].map((i) => pr(t, 4.35 + i * 0.12, 4.85 + i * 0.12));
-  const arcs = [0, 1, 2].map((i) => pr(t, 4.6 + i * 0.14, 5.25 + i * 0.14, DRAW));
-  const job = pr(t, 5.9, 6.4, GLIDE), pulse = pr(t, 5.9, 6.8, Easing.out(Easing.cubic));
+  const ret = pr(t, 1.55, 2.35, SIN), scan = pr(t, 2.0, 2.8, SIN), retCheck = pr(t, 2.6, 3.05, SIN);
+  const clu = pr(t, 2.7, 3.3, SIN), solve = pr(t, 3.4, 4.4, SIN);
+  const cli = [0, 1, 2].map((i) => pr(t, 4.3 + i * 0.15, 5.1 + i * 0.15, SIN));
+  const arcs = [0, 1, 2].map((i) => pr(t, 4.6 + i * 0.15, 5.5 + i * 0.15, SIN));
+  const job = pr(t, 5.9, 6.7, SIN), pulse = pr(t, 5.9, 7.0, SIN);
   const dimOthers = 0;
 
   // plate
@@ -93,13 +93,13 @@ export const JunoPro: React.FC = () => {
   const gridDraw = pr(t, 0, 0.9, DRAW);
 
   // tiers + return card + cluster blocks
-  const tierSheets: Sheet[] = [0, 1, 2].map((i) => ({ id: `t${i}`, x: SEN.x - 0.6 + i * 0.08, y: SEN.y - 0.6 + i * 0.08, z: i * TIER + (1 - tiers[i]) * 0.8, w: 1.2 - i * 0.16, d: 1.2 - i * 0.16, th: TIER - 0.02,
+  const tierSheets: Sheet[] = [0, 1, 2].map((i) => ({ id: `t${i}`, x: SEN.x - 0.6 + i * 0.08, y: SEN.y - 0.6 + i * 0.08, z: i * TIER + (1 - tiers[i]) * 0.35, w: 1.2 - i * 0.16, d: 1.2 - i * 0.16, th: TIER - 0.02,
     rot: 0, tint: [28, 228, 155], a: tiers[i], glow: 0.25 + 0.3 * job, text: false, noFold: true }));
-  const retSheet: Sheet = { id: "ret", x: RET.x, y: RET.y + (1 - ret) * 0.8, z: 0.02 + (1 - ret) * 0.4, w: RET.w, d: RET.d, th: 0.09, rot: (1 - ret) * -14,
+  const retSheet: Sheet = { id: "ret", x: RET.x, y: RET.y + (1 - ret) * 0.4, z: 0.02 + (1 - ret) * 0.25, w: RET.w, d: RET.d, th: 0.09, rot: (1 - ret) * -6,
     tint: [28, 228, 155], a: ret, glow: 0.2 * retCheck, text: true, noFold: true, fills: [0, 1, 2, 3, 4, 5].map((n) => pr(t, 2.0 + n * 0.08, 2.25 + n * 0.08, SIN)) };
-  const blocks: Sheet[] = MESS.map((m, i) => { const q = NEAT[i]; const a = pr(t, 2.7 + i * 0.05, 3.1 + i * 0.05);
+  const blocks: Sheet[] = MESS.map((m, i) => { const q = NEAT[i]; const a = pr(t, 2.7 + i * 0.08, 3.4 + i * 0.08, SIN);
     const pos: V = [mix(m[0], q[0], solve), mix(m[1], q[1], solve), mix(m[2], q[2], solve) + (1 - a) * 0.6];
-    return { id: `b${i}`, x: pos[0] - 0.2, y: pos[1] - 0.2, z: pos[2], w: 0.4, d: 0.4, th: 0.4, rot: (1 - solve) * (i % 2 ? 24 : -18), tint: [28, 228, 155], a, glow: 0.3 * solve, text: false, noFold: true }; });
+    return { id: `b${i}`, x: pos[0] - 0.24, y: pos[1] - 0.24, z: pos[2], w: 0.48, d: 0.48, th: 0.42, rot: (1 - solve) * (i % 2 ? 16 : -12), tint: [28, 228, 155], a, glow: 0.3 * solve, text: false, noFold: true }; });
   blocks.sort((p, q) => (p.x + p.y + p.z) - (q.x + q.y + q.z));
 
   const senBase = P(cam, SEN.x, SEN.y, senZ + 0.02);
@@ -134,11 +134,9 @@ export const JunoPro: React.FC = () => {
 
         {/* senior glow + job pulse ring */}
         <g transform={M(cam, 0.005)}>
-          <circle cx={SEN.x} cy={SEN.y} r={0.95} fill="rgba(28,228,155,.08)" opacity={senIn} />
-          {pulse > 0 && pulse < 1 && <circle cx={SEN.x} cy={SEN.y} r={0.8 + 1.4 * pulse} fill="none" stroke={GREEN} strokeWidth={3} opacity={0.8 * (1 - pulse)} vectorEffect="non-scaling-stroke" />}
-          {job > 0 && <circle cx={SEN.x} cy={SEN.y} r={0.9} fill="none" stroke={GREEN} strokeWidth={2.5} strokeDasharray="6 8" opacity={job} vectorEffect="non-scaling-stroke" />}
+                    {pulse > 0 && pulse < 1 && <circle cx={SEN.x} cy={SEN.y} r={0.8 + 1.4 * pulse} fill="none" stroke={GREEN} strokeWidth={2.5} opacity={0.6 * Math.sin(Math.PI * pulse)} vectorEffect="non-scaling-stroke" />}
         </g>
-        <ellipse cx={senBase[0]} cy={senBase[1] - 40 * fs} rx={170 * fs} ry={130 * fs} fill={GREEN} opacity={0.06 + 0.08 * job} filter="url(#pBloom)" />
+        <ellipse cx={senBase[0]} cy={senBase[1] - 40 * fs} rx={170 * fs} ry={130 * fs} fill={GREEN} opacity={0.05 + 0.04 * job} filter="url(#pBloom)" />
 
         {/* back-to-front: tiers + senior, return card, cluster, clients */}
         {tierSheets.map((s) => <GlassPage key={s.id} c={s} cam={cam} band={0} />)}
@@ -152,37 +150,22 @@ export const JunoPro: React.FC = () => {
           return <g transform={`translate(${c0[0]} ${c0[1] - 26 * fs}) scale(${sc})`} opacity={Math.min(1, retCheck * 1.5)}><circle r={26} fill={GREEN} />
             <path d="M-11 1 L-3 9 L12 -8" fill="none" stroke="#043329" strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" /></g>; })()}
 
-        {/* complex cluster: tangled lines -> tidy row */}
-        <g opacity={clu}>
-          {TANGLE.map(([a, b], n) => { const A = blocks.find((s) => s.id === `b${a}`)!, Bk = blocks.find((s) => s.id === `b${b}`)!;
-            const pa = P(cam, A.x + 0.2, A.y + 0.2, A.z + 0.4), pb = P(cam, Bk.x + 0.2, Bk.y + 0.2, Bk.z + 0.4);
-            const keep = Math.abs(a - b) === 1 && Math.min(a, b) % 4 !== 3;
-            return <line key={n} x1={pa[0]} y1={pa[1]} x2={pb[0]} y2={pb[1]} stroke={keep ? GREEN : "rgba(248,249,250,.4)"} strokeWidth={2} opacity={keep ? 0.4 + 0.6 * solve : 1 - solve} />; })}
-          {[0, 1, 2, 4, 5].map((a) => { if (solve <= 0) return null; const A = blocks.find((s) => s.id === `b${a}`)!, Bk = blocks.find((s) => s.id === `b${a + 1}`)!;
-            const pa = P(cam, A.x + 0.2, A.y + 0.2, A.z + 0.2), pb = P(cam, Bk.x + 0.2, Bk.y + 0.2, Bk.z + 0.2);
-            return <line key={`n${a}`} x1={pa[0]} y1={pa[1]} x2={mix(pa[0], pb[0], solve)} y2={mix(pa[1], pb[1], solve)} stroke={GREEN} strokeWidth={2.5} />; })}
-        </g>
         {blocks.map((s) => <GlassPage key={s.id} c={s} cam={cam} band={0} />)}
 
         {/* advise arcs + clients */}
         <g transform={M(cam, 0.01)}>
           {arcs.map((a, i) => { if (a <= 0) return null; const [cx, cy] = CLIENTS[i]; const mx = (SEN.x + cx) / 2 + (i - 1) * 0.35 + 0.4, my = (SEN.y + cy) / 2 - 0.35;
-            return <path key={i} d={`M${SEN.x + 0.45} ${SEN.y + 0.45} Q ${mx} ${my} ${cx} ${cy}`} fill="none" stroke={GREEN} strokeWidth={3} strokeLinecap="round" pathLength={1}
-              strokeDasharray={`${a} 1`} vectorEffect="non-scaling-stroke" opacity={0.9} />; })}
-          {arcs.map((a, i) => a >= 1 ? <circle key={`d${i}`} cx={SEN.x + 0.45 + ((CLIENTS[i][0] - SEN.x - 0.45) * ((t * 0.6 + i * 0.33) % 1)) * (1 - pr(t, 6.4, 6.9))} cy={SEN.y + 0.45 + ((CLIENTS[i][1] - SEN.y - 0.45) * ((t * 0.6 + i * 0.33) % 1)) * (1 - pr(t, 6.4, 6.9))} r={0.05} fill={GREEN} opacity={1 - pr(t, 6.4, 6.9)} /> : null)}
+            return <path key={i} d={`M${SEN.x + 0.45} ${SEN.y + 0.45} Q ${mx} ${my} ${cx} ${cy}`} fill="none" stroke={GREEN} strokeWidth={2.5} strokeLinecap="round" pathLength={1}
+              strokeDasharray={`${a} 1`} vectorEffect="non-scaling-stroke" opacity={0.7} />; })}
         </g>
         {cliBase.map((p, i) => <Figure key={i} p={p} s={0.95 * fs} op={cli[i]} lift={(1 - cli[i]) * 30} />)}
-        {cli.map((c, i) => { const b = pr(t, 5.0 + i * 0.12, 5.3 + i * 0.12); if (b <= 0) return null; const p = cliBase[i];
-          return <g key={`bub${i}`} transform={`translate(${p[0] + 26 * fs} ${p[1] - 100 * fs}) scale(${b * fs})`} opacity={b}>
-            <rect x={0} y={-22} width={64} height={40} rx={14} fill="#2C3330" stroke="rgba(28,228,155,.6)" strokeWidth={1.5} />
-            {[0, 1, 2].map((d) => <circle key={d} cx={18 + d * 14} cy={-2} r={3.5} fill={GREEN} opacity={0.5 + 0.5 * Math.sin(t * 8 - d) * (1 - pr(t, 6.4, 6.8))} />)}</g>; })}
       </svg>
 
       {/* label tags */}
-      <Tag x={senHead[0]} y={senHead[1] - 34 * fs} text="Senior tax pro" p={pr(t, 0.6, 1.1)} hi={job} />
-      <Tag x={retTop[0] - 10} y={retTop[1] - 70 * fs} text="Review returns" p={pr(t, 1.8, 2.3)} hi={job} />
-      <Tag x={cluTop[0]} y={cluTop[1] - 40 * fs} text="Complex situations" p={pr(t, 2.85, 3.35)} hi={job} />
-      <Tag x={(cliBase[0][0] + cliBase[2][0]) / 2 + 40} y={cliBase[2][1] + 90 * fs} text="Advise clients" p={pr(t, 4.5, 5.0)} hi={job} />
+      <Tag x={senHead[0]} y={senHead[1] - 34 * fs} text="Senior tax pro" p={pr(t, 0.7, 1.3, SIN)} hi={job} />
+      <Tag x={retTop[0] - 10} y={retTop[1] - 70 * fs} text="Review returns" p={pr(t, 1.9, 2.5, SIN)} hi={job} />
+      <Tag x={cluTop[0]} y={cluTop[1] - 40 * fs} text="Complex situations" p={pr(t, 3.0, 3.6, SIN)} hi={job} />
+      <Tag x={(cliBase[0][0] + cliBase[2][0]) / 2 + 40} y={cliBase[2][1] + 90 * fs} text="Advise clients" p={pr(t, 4.6, 5.2, SIN)} hi={job} />
     </AbsoluteFill>
   );
 };
