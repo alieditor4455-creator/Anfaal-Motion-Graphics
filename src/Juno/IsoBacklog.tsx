@@ -7,7 +7,6 @@
 import React from "react";
 import { AbsoluteFill, Audio, Easing, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { Cam, GlassPage, M, P, Sheet } from "./Iso";
-import { Tag } from "./IsoPro";
 
 export const BACKLOG_FPS = 24;
 export const BACKLOG_FRAMES = Math.round(5.4 * BACKLOG_FPS);
@@ -18,14 +17,14 @@ const pr = (t: number, a: number, b: number, e = EASE) =>
   interpolate(t, [a, b], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: e });
 const mix = (a: number, b: number, p: number) => a + (b - a) * p;
 const GREEN = "#1CE49B", G: [number, number, number] = [28, 228, 155];
-const HALF = 3;
+const HALF = 2.4;
 
 type Desk = { x: number; y: number; w: number; d: number; h: number };
-const SD: Desk = { x: -2.15, y: -1.75, w: 2.0, d: 1.25, h: 0.62 };   // senior desk (min corner)
-const JD: Desk = { x: -0.35, y: 0.85, w: 1.55, d: 1.0, h: 0.5 };      // junior desk
+const SD: Desk = { x: -1.55, y: 0.6, w: 1.8, d: 1.15, h: 0.62 };   // senior desk (min corner)
+const JD: Desk = { x: 0.6, y: -1.3, w: 1.55, d: 1.0, h: 0.52 };      // junior desk
 const CW = 0.5, CD = 0.64, CT = 0.035, CP = 0.055;                   // task card size, thickness, stack pitch
 const trayOf = (k: Desk) => ({ x: k.x + k.w - CW - 0.22, y: k.y + (k.d - CD) / 2 });
-const QUEUE = [[1.95, 0.4], [2.5, 1.1], [1.85, 1.75]];             // overflow piles on the floor (centres)
+const QUEUE = [[0.85, 0.35], [1.5, 0.6], [2.15, 0.35]];             // overflow piles on the floor (centres)
 const rng = (seed: number) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 const r = rng(29);
 const JIT = [...Array(40)].map(() => ({ rot: (r() - 0.5) * 10, x: (r() - 0.5) * 0.05, y: (r() - 0.5) * 0.05 }));
@@ -43,9 +42,8 @@ const deskSheets = (id: string, k: Desk, rise: number, a: number): Sheet[] => {
 export const JunoBacklog: React.FC = () => {
   const t = useCurrentFrame() / BACKLOG_FPS;
   const zo = Math.exp(Math.log(1.6) * (1 - pr(t, 0, 0.9, Easing.bezier(0.3, 0, 0.12, 1))));
-  const cam: Cam = { S: 150 * zo, cx: 520, cy: 960 };
-  const fs = cam.S / 112;
-
+  const cam: Cam = { S: 142 * zo, cx: 540, cy: 900 };
+  
   const sRise = pr(t, 0.05, 0.6), jRise = pr(t, 2.55, 3.1);
   const sTop = SD.h + 0.08, jTop = JD.h + 0.08;
   const sTray = trayOf(SD), jTray = trayOf(JD);
@@ -59,8 +57,7 @@ export const JunoBacklog: React.FC = () => {
   for (let n = 0; n < 7; n++) flyCard(`s${n}`, 0.35 + n * 0.22, { x: sTray.x, y: sTray.y, z: sTop + n * CP }, JIT[n], { x: sTray.x - 1.2, y: sTray.y - 1.6 });
   for (let n = 0; n < 9; n++) flyCard(`j${n}`, 3.15 + n * 0.07, { x: jTray.x, y: jTray.y, z: jTop + n * CP }, JIT[10 + n], { x: jTray.x + 1.4, y: jTray.y - 1.8 });
   QUEUE.forEach(([qx, qy], q) => { for (let n = 0; n < 5; n++) flyCard(`q${q}_${n}`, 3.8 + q * 0.12 + n * 0.05, { x: qx - CW / 2, y: qy - CD / 2, z: n * CP }, JIT[20 + q * 5 + n], { x: jTray.x, y: jTray.y }); });
-  const count = cards.filter((c) => c.id[0] === "j" || c.id[0] === "q").length;
-
+  
   const sheets = [...deskSheets("S", SD, sRise, sRise), ...(jRise > 0 ? deskSheets("J", JD, jRise, jRise) : []), ...cards];
   sheets.sort((p, q) => (p.x + p.y + p.z + (p.w + p.d) / 2) - (q.x + q.y + q.z + (q.w + q.d) / 2));
 
@@ -71,11 +68,7 @@ export const JunoBacklog: React.FC = () => {
   const plateC = [P(cam, -HALF, -HALF, 0), P(cam, HALF, -HALF, 0), P(cam, HALF, HALF, 0), P(cam, -HALF, HALF, 0)];
   const poly = (pts: [number, number][]) => pts.map((q) => `${q[0].toFixed(2)},${q[1].toFixed(2)}`).join(" ");
   const gridL: [number, number][][] = [];
-  for (let n = -2; n <= 2; n++) { gridL.push([P(cam, n, -HALF, 0), P(cam, n, HALF, 0)]); gridL.push([P(cam, -HALF, n, 0), P(cam, HALF, n, 0)]); }
-  const sLab = P(cam, SD.x + SD.w * 0.35, SD.y + SD.d * 0.3, sTop + 0.6);
-  const sTrayTop = P(cam, sTray.x + CW / 2, sTray.y + CD / 2, sTop + 7 * CP + 0.25);
-  const jLab = P(cam, JD.x + JD.w / 2, JD.y + JD.d, 0);
-  const qTop = P(cam, QUEUE[0][0], QUEUE[0][1], 0.55);
+  for (let n = -2; n <= 2; n++) { gridL.push([P(cam, n * 0.8, -HALF, 0), P(cam, n * 0.8, HALF, 0)]); gridL.push([P(cam, -HALF, n * 0.8, 0), P(cam, HALF, n * 0.8, 0)]); }
   const warn = Math.sin(Math.PI * pr(t, 4.5, 5.2, SIN));
   const trays: [Desk, { x: number; y: number }, number, number][] = [[SD, sTray, sRise, sTop], [JD, jTray, jRise, jTop]];
 
@@ -101,7 +94,7 @@ export const JunoBacklog: React.FC = () => {
         <g filter="url(#bBlur)" transform={M(cam, 0)}>
           <rect x={SD.x + 0.15} y={SD.y + 0.25} width={SD.w} height={SD.d} rx={0.08} fill="rgba(0,0,0,.5)" opacity={sRise} />
           <rect x={JD.x + 0.15} y={JD.y + 0.25} width={JD.w} height={JD.d} rx={0.08} fill="rgba(0,0,0,.5)" opacity={jRise} />
-          <circle cx={QUEUE[1][0] - 0.3} cy={QUEUE[1][1] - 0.1} r={1.0} fill={GREEN} opacity={0.1 * pr(t, 4.0, 4.6, SIN) + 0.06 * warn} />
+          <circle cx={QUEUE[1][0]} cy={QUEUE[1][1]} r={1.0} fill={GREEN} opacity={0.1 * pr(t, 4.0, 4.6, SIN) + 0.06 * warn} />
         </g>
 
         {sheets.map((s) => <GlassPage key={s.id} c={s} cam={cam} band={0} />)}
@@ -117,10 +110,6 @@ export const JunoBacklog: React.FC = () => {
         </g>}
       </svg>
 
-      <Tag x={sLab[0]} y={sLab[1] - 40 * fs} text="Senior" p={pr(t, 0.4, 0.8)} />
-      <Tag x={sTrayTop[0] + 70 * fs} y={sTrayTop[1]} text="Junior-level tasks" p={pr(t, 1.0, 1.4)} />
-      <Tag x={jLab[0] - 40 * fs} y={jLab[1] + 64 * fs} text="Junior" p={pr(t, 2.85, 3.25)} />
-      <Tag x={qTop[0] + 40 * fs} y={qTop[1] - 20 * fs} text={`Backed up · ${count}`} p={pr(t, 3.95, 4.3)} hi={warn} />
     </AbsoluteFill>
   );
 };
