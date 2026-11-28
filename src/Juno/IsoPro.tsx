@@ -21,6 +21,7 @@ const GLIDE = Easing.bezier(0.22, 1, 0.36, 1);
 const MOVE = Easing.bezier(0.45, 0, 0.15, 1);
 const DRAW = Easing.bezier(0.33, 0, 0.2, 1);
 const SIN = Easing.inOut(Easing.sin);
+const EASE = Easing.bezier(0.25, 0.9, 0.3, 1); // quick start, soft landing
 const pr = (t: number, a: number, b: number, e = GLIDE) =>
   interpolate(t, [a, b], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: e });
 const mix = (a: number, b: number, p: number) => a + (b - a) * p;
@@ -75,14 +76,14 @@ export const JunoPro: React.FC = () => {
   const cam: Cam = { S: base.S * k, cx: base.cx, cy: base.cy + mix(0, 30, end) };
 
   // phases
-  const tiers = [0, 1, 2].map((i) => pr(t, 0.45 + i * 0.25, 1.35 + i * 0.25, SIN));
-  const senIn = pr(t, 0.2, 1.0, SIN);
+  const tiers = [0, 1, 2].map((i) => pr(t, 0.35 + i * 0.15, 0.85 + i * 0.15, EASE));
+  const senIn = pr(t, 0.15, 0.6, EASE);
   const senZ = tiers.reduce((a, v) => a + v * TIER, 0);
-  const ret = pr(t, 1.55, 2.35, SIN), scan = pr(t, 2.0, 2.8, SIN), retCheck = pr(t, 2.6, 3.05, SIN);
-  const clu = pr(t, 2.7, 3.3, SIN), solve = pr(t, 3.4, 4.4, SIN);
-  const cli = [0, 1, 2].map((i) => pr(t, 4.3 + i * 0.15, 5.1 + i * 0.15, SIN));
-  const arcs = [0, 1, 2].map((i) => pr(t, 4.6 + i * 0.15, 5.5 + i * 0.15, SIN));
-  const job = pr(t, 5.9, 6.7, SIN), pulse = pr(t, 5.9, 7.0, SIN);
+  const ret = pr(t, 1.6, 2.1, EASE), scan = pr(t, 1.9, 2.45, SIN), retCheck = pr(t, 2.4, 2.7, EASE);
+  const clu = pr(t, 2.75, 3.15, EASE), solve = pr(t, 3.3, 3.9, EASE);
+  const cli = [0, 1, 2].map((i) => pr(t, 4.35 + i * 0.1, 4.85 + i * 0.1, EASE));
+  const arcs = [0, 1, 2].map((i) => pr(t, 4.6 + i * 0.1, 5.15 + i * 0.1, EASE));
+  const job = pr(t, 5.9, 6.4, EASE), pulse = pr(t, 5.9, 6.7, SIN);
   const dimOthers = 0;
 
   // plate
@@ -97,7 +98,7 @@ export const JunoPro: React.FC = () => {
     rot: 0, tint: [28, 228, 155], a: tiers[i], glow: 0.25 + 0.3 * job, text: false, noFold: true }));
   const retSheet: Sheet = { id: "ret", x: RET.x, y: RET.y + (1 - ret) * 0.4, z: 0.02 + (1 - ret) * 0.25, w: RET.w, d: RET.d, th: 0.09, rot: (1 - ret) * -6,
     tint: [28, 228, 155], a: ret, glow: 0.2 * retCheck, text: true, noFold: true, fills: [0, 1, 2, 3, 4, 5].map((n) => pr(t, 2.0 + n * 0.08, 2.25 + n * 0.08, SIN)) };
-  const blocks: Sheet[] = MESS.map((m, i) => { const q = NEAT[i]; const a = pr(t, 2.7 + i * 0.08, 3.4 + i * 0.08, SIN);
+  const blocks: Sheet[] = MESS.map((m, i) => { const q = NEAT[i]; const a = pr(t, 2.75 + i * 0.05, 3.2 + i * 0.05, EASE);
     const pos: V = [mix(m[0], q[0], solve), mix(m[1], q[1], solve), mix(m[2], q[2], solve) + (1 - a) * 0.6];
     return { id: `b${i}`, x: pos[0] - 0.24, y: pos[1] - 0.24, z: pos[2], w: 0.48, d: 0.48, th: 0.42, rot: (1 - solve) * (i % 2 ? 16 : -12), tint: [28, 228, 155], a, glow: 0.3 * solve, text: false, noFold: true }; });
   blocks.sort((p, q) => (p.x + p.y + p.z) - (q.x + q.y + q.z));
@@ -162,10 +163,10 @@ export const JunoPro: React.FC = () => {
       </svg>
 
       {/* label tags */}
-      <Tag x={senHead[0]} y={senHead[1] - 34 * fs} text="Senior tax pro" p={pr(t, 0.7, 1.3, SIN)} hi={job} />
-      <Tag x={retTop[0] - 10} y={retTop[1] - 70 * fs} text="Review returns" p={pr(t, 1.9, 2.5, SIN)} hi={job} />
-      <Tag x={cluTop[0]} y={cluTop[1] - 40 * fs} text="Complex situations" p={pr(t, 3.0, 3.6, SIN)} hi={job} />
-      <Tag x={(cliBase[0][0] + cliBase[2][0]) / 2 + 40} y={cliBase[2][1] + 90 * fs} text="Advise clients" p={pr(t, 4.6, 5.2, SIN)} hi={job} />
+      <Tag x={senHead[0]} y={senHead[1] - 34 * fs} text="Senior tax pro" p={pr(t, 0.6, 1.0, EASE)} hi={job} />
+      <Tag x={retTop[0] - 10} y={retTop[1] - 70 * fs} text="Review returns" p={pr(t, 1.8, 2.2, EASE)} hi={job} />
+      <Tag x={cluTop[0]} y={cluTop[1] - 40 * fs} text="Complex situations" p={pr(t, 2.9, 3.3, EASE)} hi={job} />
+      <Tag x={(cliBase[0][0] + cliBase[2][0]) / 2 + 40} y={cliBase[2][1] + 90 * fs} text="Advise clients" p={pr(t, 4.55, 4.95, EASE)} hi={job} />
     </AbsoluteFill>
   );
 };
