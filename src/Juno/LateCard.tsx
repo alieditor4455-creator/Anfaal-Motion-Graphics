@@ -23,7 +23,7 @@ const pr = (t: number, a: number, b: number, e = EASE) =>
 const mix = (a: number, b: number, p: number) => a + (b - a) * p;
 const GREEN = "#1CE49B", INK = "#F8F9FA", DARK = "#043329";
 
-const CARD = 440, CX = 540, CY = 1000;
+const CARD = 480, CX = 540, CY = 960;
 type Beat = { t0: number; lead: string; key: string; header: string };
 const BEATS: Beat[] = [
   { t0: 0.0, lead: "done", key: "late", header: "TODAY" },
@@ -86,15 +86,6 @@ export const JunoLateCard: React.FC = () => {
       <Audio src={staticFile("juno/raw8/audio.m4a")} />
       <AbsoluteFill style={{ backgroundImage: "linear-gradient(rgba(248,249,250,.025) 1.5px,transparent 1.5px),linear-gradient(90deg,rgba(248,249,250,.025) 1.5px,transparent 1.5px)", backgroundSize: "54px 54px" }} />
       <AbsoluteFill style={{ background: `radial-gradient(36% 22% at 50% ${(CY / 1920) * 100}%, rgba(28,228,155,.07), transparent 70%)` }} />
-
-      {/* typed key words */}
-      <div style={{ position: "absolute", left: 0, right: 0, top: CY - CARD / 2 - 190, textAlign: "center", fontFamily: "Outfit", fontSize: 84, letterSpacing: "-0.03em",
-        opacity: 1 - textOut, filter: `blur(${4 * textOut}px)` }}>
-        <span style={{ fontWeight: 500, color: b === 2 ? GREEN : INK }}>{shown.slice(0, leadLen)}</span>
-        <span style={{ fontWeight: 700, color: b === 2 ? INK : GREEN }}>{shown.slice(leadLen)}</span>
-        {typed >= full.length && <span style={{ color: GREEN, fontWeight: 700 }}>.</span>}
-        <span style={{ display: "inline-block", width: 5, height: 70, marginLeft: 6, verticalAlign: "-8px", background: GREEN, opacity: caret ? 1 : 0 }} />
-      </div>
 
       {/* concentric outline rings */}
       {[0, 1, 2].map((i) => { const g = 18 + i * 16 + 26 * ringPulse(i); const base = 0.28 - i * 0.07;
