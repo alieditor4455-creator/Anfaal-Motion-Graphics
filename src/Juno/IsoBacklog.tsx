@@ -18,10 +18,10 @@ const pr = (t: number, a: number, b: number, e = EASE) =>
 const mix = (a: number, b: number, p: number) => a + (b - a) * p;
 const GREEN = "#1CE49B", G: [number, number, number] = [28, 228, 155], W: [number, number, number] = [205, 220, 214];
 type V = [number, number, number];
-const HALF = 2.4;
+const HALF = 1.8;
 
-const SEN = { x: -1.15, y: 0.75 }, JUN = { x: 0.75, y: -1.15 };
-const SSPOT = { x: -0.45, y: 1.35 }, JSPOT = { x: 1.2, y: -1.55 };   // card spots in front of each person
+const SEN = { x: -0.95, y: 0.45 }, JUN = { x: 0.45, y: -0.95 };
+const SSPOT = { x: -0.3, y: 1.05 }, JSPOT = { x: 0.95, y: -1.3 };   // card spots in front of each person
 const CW = 0.62, CD = 0.78, CT = 0.04, CP = 0.075;
 const JN0 = 6, JN1 = 16;                                              // junior pile: start / end
 const card = (id: string, x: number, y: number, z: number, a: number, tint = W, text = true, glow = 0, fills?: number[]): Sheet =>
@@ -30,7 +30,7 @@ const card = (id: string, x: number, y: number, z: number, a: number, tint = W, 
 export const JunoBacklog: React.FC = () => {
   const t = useCurrentFrame() / BACKLOG_FPS;
   const zo = Math.exp(Math.log(1.5) * (1 - pr(t, 0, 0.9, Easing.bezier(0.3, 0, 0.12, 1))));
-  const cam: Cam = { S: 175 * zo, cx: 430, cy: 1060 };
+  const cam: Cam = { S: 160 * zo, cx: 540, cy: 1040 };
   const fs = cam.S / 112;
 
   const sIn = pr(t, 0.05, 0.5), jIn = pr(t, 0.2, 0.65);
@@ -61,7 +61,7 @@ export const JunoBacklog: React.FC = () => {
   const plateC = [P(cam, -HALF, -HALF, 0), P(cam, HALF, -HALF, 0), P(cam, HALF, HALF, 0), P(cam, -HALF, HALF, 0)];
   const poly = (pts: [number, number][]) => pts.map((q) => `${q[0].toFixed(2)},${q[1].toFixed(2)}`).join(" ");
   const gridL: [number, number][][] = [];
-  for (let n = -2; n <= 2; n++) { const m = n * 0.8; gridL.push([P(cam, m, -HALF, 0), P(cam, m, HALF, 0)]); gridL.push([P(cam, -HALF, m, 0), P(cam, HALF, m, 0)]); }
+  for (let n = -2; n <= 2; n++) { const m = n * 0.6; gridL.push([P(cam, m, -HALF, 0), P(cam, m, HALF, 0)]); gridL.push([P(cam, -HALF, m, 0), P(cam, HALF, m, 0)]); }
   const senP = P(cam, SEN.x, SEN.y, 0), junP = P(cam, JUN.x, JUN.y, 0);
   const junStrain = pr(t, 3.0, 4.2, SIN);
   const senGlow = pr(t, 4.6, 5.1, SIN);
@@ -111,6 +111,9 @@ export const JunoBacklog: React.FC = () => {
           <circle cx={JSPOT.x} cy={JSPOT.y} r={0.55 + 0.4 * junStrain} fill="none" stroke="rgba(248,249,250,.7)" strokeWidth={2} vectorEffect="non-scaling-stroke" />
         </g>}
       </svg>
+      {[[senP, "Senior", GREEN, sIn], [junP, "Junior", "rgba(248,249,250,.85)", jIn]].map(([p, label, col, a], i) => (
+        <div key={i} style={{ position: "absolute", left: (p as [number, number])[0] - (i === 1 ? 34 : 0) * fs, top: (p as [number, number])[1] - (i === 0 ? 165 : 135) * fs, transform: `translate(-50%, ${(1 - (a as number)) * 10}px)`,
+          opacity: a as number, fontFamily: "Outfit", fontWeight: 500, fontSize: 34, letterSpacing: "-0.01em", color: col as string, whiteSpace: "nowrap" }}>{label as string}</div>))}
     </AbsoluteFill>
   );
 };
