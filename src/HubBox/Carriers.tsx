@@ -3,6 +3,9 @@
 // centred in a 4x2 grid, popping in one by one.
 import React from "react";
 import { AbsoluteFill, Audio, Easing, Img, interpolate, staticFile, useCurrentFrame } from "remotion";
+import { loadFont } from "@remotion/fonts";
+
+loadFont({ family: "Satoshi", weight: "700", url: staticFile("hb/fonts/Satoshi-Bold.woff2") });
 
 export const CARRIERS_FPS = 24;
 export const CARRIERS_FRAMES = 59;
@@ -14,6 +17,7 @@ const pr = (t: number, a: number, b: number, e = EASE) =>
 const LOGOS = ["dpd", "ups", "royalmail", "gls", "hermes", "asendia", "postnord", "dhl"];
 const TILE = 196, GAP = 34, COLS = 4;
 const GW = COLS * TILE + (COLS - 1) * GAP, GH = 2 * TILE + GAP;
+const COMMA_X = 931, COMMA_Y = 482, COMMA_SIZE = 116;
 const GX = 540 - GW / 2, GY = 1040 - GH / 2;
 
 export const HubBoxCarriers: React.FC = () => {
@@ -23,6 +27,8 @@ export const HubBoxCarriers: React.FC = () => {
     <AbsoluteFill style={{ background: "#000" }}>
       <Audio src={staticFile("hb/br/audio.m4a")} />
       <Img src={staticFile(`hb/brl/f${String(idx).padStart(4, "0")}.jpg`)} style={{ position: "absolute", inset: 0, width: 1080, height: 1920 }} />
+      {/* comma after "integration" (line 3 ends at x=928, baseline ~579), appears with the word at f48 */}
+      {idx >= 48 && <div style={{ position: "absolute", left: COMMA_X, top: COMMA_Y, fontFamily: "Satoshi", fontWeight: 700, fontSize: COMMA_SIZE, lineHeight: 1, color: "#F4EEF6" }}>,</div>}
       {LOGOS.map((n, i) => {
         const c = i % COLS, r = Math.floor(i / COLS);
         const t0 = 0.15 + i * 0.09, p = pr(t, t0, t0 + 0.45);
