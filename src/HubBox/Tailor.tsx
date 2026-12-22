@@ -1,10 +1,11 @@
 // HubBox — tailoring visual under "That's flexible and tailored to you and your shoppers." (motion_graphic.mp4,
-// 3.92s, 24fps). The original video plays untouched; from the cut to the gradient (f26) a pickup-checkout card
-// rises under the text and restyles itself as four SDK options switch on (from hub-box.com/integrations/sdk):
-//  Brand styles  : accent colour swaps (pins, selection, button) to a second brand
-//  Custom text   : the card's heading and button copy change
-//  Shipping rates: home vs pickup prices appear, pickup cheaper
-//  Filtering     : Lockers / Shops / Stores chips toggle and the map pins update
+// 3.92s, 24fps). Speaker part untouched; on the gradient the caption sits at the top (moved with the real
+// background) and HubBox's own pickup-point widget (from hub-box.com/integrations/sdk) is centred below it.
+// Four tailoring options switch on and the widget restyles live:
+//  Brand styles  : header, numbers, confirm buttons and map pins swap from HubBox pink to the retailer's colour
+//  Custom text   : "Select a pickup point" -> "Collect near you"; button copy changes
+//  Shipping rates: a "Free" / price tag appears on each point
+//  Filtering     : location-type tabs (Lockers / Stores) toggle, the list and map pins update
 import React from "react";
 import { AbsoluteFill, Audio, Easing, Img, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { loadFont } from "@remotion/fonts";
@@ -25,10 +26,11 @@ const mixHex = (a: string, b: string, p: number) => {
   const [A, B] = [h(a), h(b)]; return `rgb(${A.map((v, i) => Math.round(mix(v, B[i], p))).join(",")})`;
 };
 
-const INK = "#F4EEF6", SOFT = "rgba(244,238,246,.62)";
-const PINK = "#FF3D7F", TEAL = "#2FD6B5";                  // brand A (HubBox pink) -> brand B (a retailer's teal)
-const X0 = 108, X1 = 972, TABS_Y = 1236, CARD_Y = 1316, CARD_H = 440;
-const T0 = 1.1;                                          // card enters (graphic section starts at f26)
+// HubBox widget palette (from their site)
+const PANEL = "#141c20", ROW = "#1b2429", SECT = "#2a3439", LINE = "rgba(255,255,255,.09)", TXT = "#EEF1F2", MUT = "rgba(238,241,242,.6)";
+const PINK = "#E8336B", BRAND = "#2FBF9F";
+const W = 720, H = 890, X = 540 - W / 2, Y = 1170 - H / 2;   // centred in the space below the caption
+const T0 = 1.12;
 const OPT = [{ t: 1.6, label: "Brand styles" }, { t: 2.1, label: "Custom text" }, { t: 2.6, label: "Shipping rates" }, { t: 3.1, label: "Filtering" }];
 
 const Swap: React.FC<{ a: React.ReactNode; b: React.ReactNode; p: number; h: number }> = ({ a, b, p, h }) => (
@@ -37,72 +39,87 @@ const Swap: React.FC<{ a: React.ReactNode; b: React.ReactNode; p: number; h: num
     <div style={{ position: "absolute", left: 0, right: 0, transform: `translateY(${100 * (1 - p)}%)`, opacity: p }}>{b}</div>
   </div>);
 
-const Pin: React.FC<{ x: number; y: number; c: string; s?: number; kind: number; op: number }> = ({ x, y, c, s = 1, kind, op }) => (
+const Pin: React.FC<{ x: number; y: number; c: string; op: number; s?: number }> = ({ x, y, c, op, s = 1 }) => (
   <g transform={`translate(${x} ${y}) scale(${s})`} opacity={op}>
-    <path d="M0 0 C -14 -18 -16 -24 -16 -32 A16 16 0 1 1 16 -32 C 16 -24 14 -18 0 0 Z" fill={c} />
-    {kind === 0 && <rect x={-6} y={-38} width={12} height={12} rx={2} fill="#1a1020" />}
-    {kind === 1 && <circle cx={0} cy={-32} r={6} fill="#1a1020" />}
-    {kind === 2 && <path d="M-7 -27 L0 -38 L7 -27 Z" fill="#1a1020" />}
+    <path d="M0 0 C -11 -14 -13 -19 -13 -25 A13 13 0 1 1 13 -25 C 13 -19 11 -14 0 0 Z" fill={c} />
+    <circle cx={0} cy={-25} r={5} fill="#fff" />
   </g>);
 
 export const HubBoxTailor: React.FC = () => {
   const t = useCurrentFrame() / TAILOR_FPS;
   const idx = Math.min(TAILOR_FRAMES, Math.floor(t * TAILOR_FPS) + 1);
-  const cardIn = pr(t, T0, T0 + 0.45);
-  const tabsIn = pr(t, T0 + 0.15, T0 + 0.55);
+  const inP = pr(t, T0, T0 + 0.5);
   const brand = pr(t, OPT[0].t, OPT[0].t + 0.35, SIN), text = pr(t, OPT[1].t, OPT[1].t + 0.35, SIN);
   const rates = pr(t, OPT[2].t, OPT[2].t + 0.35), filt = pr(t, OPT[3].t, OPT[3].t + 0.35, SIN);
-  const acc = mixHex(PINK, TEAL, brand);
+  const acc = mixHex(PINK, BRAND, brand);
   let active = -1; OPT.forEach((o, i) => { if (t >= o.t) active = i; });
 
-  // pins: kind 0 locker, 1 shop, 2 store; filtering hides lockers and brings in a store
-  const PINS = [{ x: 120, y: 86, k: 1 }, { x: 250, y: 62, k: 0 }, { x: 395, y: 104, k: 1 }, { x: 520, y: 58, k: 0 }, { x: 640, y: 96, k: 1 }, { x: 330, y: 78, k: 2 }];
-  const pinOp = (k: number) => (k === 0 ? 1 - 0.85 * filt : k === 2 ? filt : 1);
-  const chips = [{ l: "Lockers", on: 1 - filt }, { l: "Shops", on: 1 }, { l: "Stores", on: filt }];
+  const ROWS = [
+    { type: "Store", name: "MAIL BOXES ETC. HIGHBURY", addr: "Holloway Road 73 · London", d: "0.1 miles", rate: "Free", locker: false },
+    { type: "Locker", name: "INPOST LOCKER UPPER ST", addr: "213 Upper St · London", d: "0.2 miles", rate: "£1.99", locker: true },
+    { type: "Store", name: "BUDGENS ISLINGTON", addr: "215 Upper St · London", d: "0.3 miles", rate: "Free", locker: false },
+  ];
+  const PINS = [{ x: 70, y: 70, l: false }, { x: 170, y: 120, l: true }, { x: 260, y: 60, l: false }, { x: 360, y: 110, l: true }, { x: 470, y: 75, l: false }, { x: 560, y: 128, l: false }, { x: 625, y: 60, l: true }];
 
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       <Audio src={staticFile("hb/raw/audio.m4a")} />
-      <Img src={staticFile(`hb/raw/f${String(idx).padStart(4, "0")}.jpg`)} style={{ position: "absolute", inset: 0, width: 1080, height: 1920 }} />
+      <Img src={staticFile(`hb/lift/f${String(idx).padStart(4, "0")}.jpg`)} style={{ position: "absolute", inset: 0, width: 1080, height: 1920 }} />
 
-      {/* option tabs */}
-      {t >= T0 && <div style={{ position: "absolute", left: X0, top: TABS_Y, display: "flex", gap: 12, opacity: tabsIn, transform: `translateY(${(1 - tabsIn) * 14}px)` }}>
-        {OPT.map((o, i) => { const on = i === active ? pr(t, o.t, o.t + 0.25) * (i === OPT.length - 1 || t < OPT[i + 1].t ? 1 : 0) : 0; const done = i < active;
-          return <div key={i} style={{ padding: "10px 18px", borderRadius: 999, fontFamily: "Satoshi", fontWeight: 500, fontSize: 25, whiteSpace: "nowrap",
-            color: on > 0.5 ? "#1a1020" : done ? INK : SOFT, background: on > 0 ? `color-mix(in srgb, ${acc} ${on * 100}%, rgba(255,255,255,.08))` : "rgba(255,255,255,.08)",
-            boxShadow: `inset 0 0 0 1.5px ${done || on > 0 ? "rgba(255,255,255,.35)" : "rgba(255,255,255,.14)"}` }}>
-            {done && <span style={{ color: acc, marginRight: 6 }}>✓</span>}{o.label}</div>; })}
-      </div>}
+      {t >= T0 && <>
+        {/* tailoring option tabs, centred above the widget */}
+        <div style={{ position: "absolute", left: 0, right: 0, top: Y - 74 + 75 * filt, display: "flex", justifyContent: "center", gap: 12, opacity: pr(t, T0 + 0.15, T0 + 0.5), fontFamily: "Satoshi" }}>
+          {OPT.map((o, i) => { const on = i === active ? pr(t, o.t, o.t + 0.25) : 0; const done = i < active;
+            return <div key={i} style={{ padding: "9px 18px", borderRadius: 999, fontWeight: 500, fontSize: 24, whiteSpace: "nowrap",
+              color: on > 0.5 ? "#fff" : done ? TXT : MUT, background: on > 0 ? `color-mix(in srgb, ${acc} ${on * 100}%, rgba(255,255,255,.08))` : "rgba(255,255,255,.07)",
+              boxShadow: `inset 0 0 0 1.5px ${done || on > 0 ? "rgba(255,255,255,.3)" : "rgba(255,255,255,.12)"}` }}>
+              {done && <span style={{ color: acc, marginRight: 6 }}>✓</span>}{o.label}</div>; })}
+        </div>
 
-      {/* the checkout card */}
-      {t >= T0 && <div style={{ position: "absolute", left: X0, top: CARD_Y + (1 - cardIn) * 40, width: X1 - X0, height: CARD_H, opacity: cardIn, borderRadius: 34,
-        background: "linear-gradient(160deg, rgba(255,255,255,.13), rgba(255,255,255,.05))", backdropFilter: "blur(16px)",
-        boxShadow: "inset 0 0 0 1.5px rgba(255,255,255,.16), 0 30px 70px rgba(0,0,0,.35)", overflow: "hidden", fontFamily: "Satoshi", color: INK }}>
-        {/* heading (custom text) */}
-        <div style={{ position: "absolute", left: 36, right: 36, top: 26 }}>
-          <Swap h={40} p={text} a={<div style={{ fontWeight: 700, fontSize: 32 }}>Choose delivery</div>} b={<div style={{ fontWeight: 700, fontSize: 32 }}>Collect near you, for less</div>} />
+        {/* the HubBox pickup widget */}
+        <div style={{ position: "absolute", left: X, top: Y + (1 - inP) * 50 + 75 * filt, width: W, height: H - 150 * filt, opacity: inP, borderRadius: 34, overflow: "hidden", background: PANEL,
+          boxShadow: "0 40px 90px rgba(0,0,0,.45), inset 0 0 0 1.5px rgba(255,255,255,.08)", fontFamily: "Satoshi", color: TXT }}>
+          {/* header */}
+          <div style={{ position: "absolute", left: 34, right: 34, top: 30, display: "flex", alignItems: "center" }}>
+            <div style={{ flex: 1 }}><Swap h={46} p={text} a={<div style={{ fontWeight: 700, fontSize: 38 }}>Select a pickup point</div>} b={<div style={{ fontWeight: 700, fontSize: 38 }}>Collect near you</div>} /></div>
+            <svg width={30} height={30} viewBox="0 0 30 30"><path d="M6 6 L24 24 M24 6 L6 24" stroke={TXT} strokeWidth={3} strokeLinecap="round" /></svg>
+          </div>
+          {/* search */}
+          <div style={{ position: "absolute", left: 34, right: 34, top: 96, height: 62, border: `1.5px solid ${LINE}`, borderRadius: 4, display: "flex", alignItems: "center", padding: "0 18px", fontSize: 25, color: MUT }}>
+            <span style={{ flex: 1 }}>Highbury, London</span>
+            <svg width={28} height={28} viewBox="0 0 28 28"><circle cx={12} cy={12} r={8} fill="none" stroke={MUT} strokeWidth={2.5} /><path d="M18 18 L25 25" stroke={MUT} strokeWidth={2.5} strokeLinecap="round" /></svg>
+          </div>
+          {/* location-type filter + count */}
+          <div style={{ position: "absolute", left: 34, right: 34, top: 176, display: "flex", alignItems: "center", gap: 10, fontSize: 21 }}>
+            {[{ l: "All", on: 1 - filt }, { l: "Stores", on: filt }, { l: "Lockers", on: 0 }].map((c, i) => (
+              <div key={i} style={{ padding: "6px 14px", borderRadius: 999, fontWeight: 500, color: c.on > 0.5 ? "#fff" : MUT, background: `color-mix(in srgb, ${acc} ${c.on * 100}%, rgba(255,255,255,.06))` }}>{c.l}</div>))}
+            <span style={{ marginLeft: "auto", color: MUT }}>{filt > 0.5 ? "62" : "100"} pickup points nearby</span>
+          </div>
+          {/* map */}
+          <svg width={W - 68} height={190} style={{ position: "absolute", left: 34, top: 226, borderRadius: 14, background: "#e9ecee" }}>
+            {[...Array(9)].map((_, i) => <line key={`a${i}`} x1={i * 85 - 30} y1={0} x2={i * 85 + 40} y2={190} stroke="#fff" strokeWidth={6} />)}
+            {[0, 1, 2].map((i) => <line key={`b${i}`} x1={0} y1={45 + i * 55} x2={W} y2={30 + i * 60} stroke="#fff" strokeWidth={8} />)}
+            <path d="M420 0 C 450 60, 520 80, 560 190" stroke="#d6dbde" strokeWidth={22} fill="none" />
+            {PINS.map((p, i) => <Pin key={i} x={p.x} y={p.y + 40} c={acc} op={(p.l ? 1 - 0.85 * filt : 1) * pr(t, T0 + 0.25 + i * 0.04, T0 + 0.55 + i * 0.04)} />)}
+          </svg>
+          {/* list */}
+          {ROWS.map((r, i) => { const hide = r.locker ? filt : 0; const top = 436 + i * 150 - (i === 2 ? 150 * filt : 0);
+            return <div key={i} style={{ position: "absolute", left: 0, right: 0, top, height: 150, opacity: 1 - hide }}>
+              <div style={{ height: 36, background: SECT, display: "flex", alignItems: "center", padding: "0 34px", fontSize: 20, color: MUT, gap: 8 }}>▣ {r.type}</div>
+              <div style={{ height: 114, background: ROW, borderBottom: `1px solid ${LINE}`, position: "relative" }}>
+                <div style={{ position: "absolute", left: 34, top: 18, width: 30, height: 30, borderRadius: 99, background: acc, display: "grid", placeItems: "center", fontSize: 18, fontWeight: 700, color: "#fff" }}>{i === 2 && filt > 0.5 ? 2 : i + 1}</div>
+                <div style={{ position: "absolute", left: 80, top: 16, fontWeight: 700, fontSize: 23, letterSpacing: "0.01em" }}>{r.name}</div>
+                <div style={{ position: "absolute", left: 80, top: 50, fontSize: 20, color: MUT }}>{r.addr}</div>
+                <div style={{ position: "absolute", right: 34, top: 16, fontSize: 19, color: acc, fontWeight: 500 }}>{r.d}</div>
+                <div style={{ position: "absolute", right: 200, top: 58, opacity: rates, transform: `translateX(${(1 - rates) * 14}px)`, padding: "6px 12px", borderRadius: 6,
+                  background: "rgba(255,255,255,.08)", fontSize: 20, fontWeight: 700, color: r.rate === "Free" ? acc : TXT }}>{r.rate}</div>
+                <div style={{ position: "absolute", right: 34, top: 52, width: 152, height: 44, borderRadius: 5, background: acc, display: "flex", flexDirection: "column", justifyContent: "center", fontSize: 21, fontWeight: 700, color: "#fff" }}>
+                  <Swap h={26} p={text} a={<div style={{ textAlign: "center" }}>Confirm</div>} b={<div style={{ textAlign: "center" }}>Collect here</div>} />
+                </div>
+              </div>
+            </div>; })}
         </div>
-        {/* mini map */}
-        <svg width={X1 - X0 - 72} height={150} style={{ position: "absolute", left: 36, top: 80, borderRadius: 18, background: "rgba(10,6,18,.45)" }}>
-          {[...Array(8)].map((_, i) => <line key={`v${i}`} x1={i * 110 + 20} y1={0} x2={i * 110 - 40} y2={150} stroke="rgba(255,255,255,.07)" strokeWidth={2} />)}
-          {[0, 1, 2].map((i) => <line key={`h${i}`} x1={0} y1={40 + i * 45} x2={800} y2={30 + i * 50} stroke="rgba(255,255,255,.07)" strokeWidth={2} />)}
-          {PINS.map((p, i) => <Pin key={i} x={p.x} y={p.y + 30} c={acc} kind={p.k} op={pinOp(p.k) * pr(t, T0 + 0.2 + i * 0.05, T0 + 0.5 + i * 0.05)} s={p.k === 2 ? mix(0.6, 1.1, filt) : 1} />)}
-        </svg>
-        {/* filter chips */}
-        <div style={{ position: "absolute", left: 36, top: 246, display: "flex", gap: 10 }}>
-          {chips.map((c, i) => <div key={i} style={{ display: "flex", alignItems: "center", gap: 8, padding: "7px 14px", borderRadius: 999, fontSize: 21, fontWeight: 500,
-            background: `color-mix(in srgb, ${acc} ${c.on * 22}%, transparent)`, boxShadow: `inset 0 0 0 1.5px color-mix(in srgb, ${acc} ${c.on * 100}%, rgba(255,255,255,.2))`, color: c.on > 0.5 ? INK : SOFT }}>
-            <span style={{ width: 10, height: 10, borderRadius: 3, background: c.on > 0.5 ? acc : "transparent", boxShadow: "inset 0 0 0 1.5px rgba(255,255,255,.4)" }} />{c.l}</div>)}
-        </div>
-        {/* delivery rows with rates */}
-        {[{ l: "Home delivery", r: "£4.99", sel: false }, { l: "Pickup point", r: "£2.49", sel: true }].map((row, i) => (
-          <div key={i} style={{ position: "absolute", left: 36, right: 36, top: 304 + i * 56, height: 46, display: "flex", alignItems: "center", gap: 14, fontSize: 25, fontWeight: 500 }}>
-            <span style={{ width: 22, height: 22, borderRadius: 99, boxShadow: `inset 0 0 0 2px ${row.sel ? acc : "rgba(255,255,255,.4)"}`, display: "grid", placeItems: "center" }}>
-              {row.sel && <span style={{ width: 11, height: 11, borderRadius: 99, background: acc }} />}</span>
-            <span style={{ flex: 1 }}>{row.l}</span>
-            <span style={{ opacity: rates, transform: `translateX(${(1 - rates) * 18}px)`, fontWeight: 700, color: row.sel ? acc : INK }}>{row.r}</span>
-          </div>))}
-      </div>}
+      </>}
     </AbsoluteFill>
   );
 };
