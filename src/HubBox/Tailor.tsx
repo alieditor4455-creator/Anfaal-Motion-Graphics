@@ -71,9 +71,9 @@ export const HubBoxTailor: React.FC = () => {
         <div style={{ position: "absolute", left: 0, right: 0, top: Y - 74 + 75 * filt, display: "flex", justifyContent: "center", gap: 12, opacity: pr(t, T0 + 0.15, T0 + 0.5), fontFamily: "Satoshi" }}>
           {OPT.map((o, i) => { const on = i === active ? pr(t, o.t, o.t + 0.25) : 0; const done = i < active;
             return <div key={i} style={{ padding: "9px 18px", borderRadius: 999, fontWeight: 500, fontSize: 24, whiteSpace: "nowrap",
-              color: on > 0.5 ? "#fff" : done ? TXT : MUT, background: on > 0 ? `color-mix(in srgb, ${acc} ${on * 100}%, rgba(255,255,255,.08))` : "rgba(255,255,255,.07)",
+              color: on > 0.5 ? "#fff" : done ? TXT : MUT, background: on > 0 ? `color-mix(in srgb, ${PINK} ${on * 100}%, rgba(255,255,255,.08))` : "rgba(255,255,255,.07)",
               boxShadow: `inset 0 0 0 1.5px ${done || on > 0 ? "rgba(255,255,255,.3)" : "rgba(255,255,255,.12)"}` }}>
-              {done && <span style={{ color: acc, marginRight: 6 }}>✓</span>}{o.label}</div>; })}
+              {done && <span style={{ color: PINK, marginRight: 6 }}>✓</span>}{o.label}</div>; })}
         </div>
 
         {/* the HubBox pickup widget */}
