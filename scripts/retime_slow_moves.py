@@ -1,13 +1,20 @@
-"""Animation_1_branding: new soft shadow + in-card motion slowed, card transitions frame-for-frame as in the source.
-usage: retime_slow_moves.py <src.mp4> <frames dir> <small.gray 270x480> <analysis.pkl> <out.mp4> [slow=1.15]"""
+"""HubBox card animations: new soft shadow + in-card motion slowed, card transitions frame-for-frame as in the source.
+usage: retime_slow_moves.py <src.mp4> <frames dir> <small.gray 270x480> <analysis.pkl> <out.mp4> <clip: a1|a2> [slow=1.15]"""
 import sys, os, pickle, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, cv2
 from multiprocessing import Pool
 from shadowfix import compose, reveal_field, BG
-src, fdir, gray, an, out = sys.argv[1:6]; SLOW = float(sys.argv[6]) if len(sys.argv) > 6 else 1.15
+src, fdir, gray, an, out, clip = sys.argv[1:7]; SLOW = float(sys.argv[7]) if len(sys.argv) > 7 else 1.15
 W, H, FPS = 1080, 1920, 60
-TR = [(18, 44), (147, 190), (255, 316), (429, 473)]           # card transitions, source frames, measured from outlines
+# per clip: card transitions (source frames, measured from outlines) and each card's full height by frame / top edge
+CLIPS = {
+    'a1': ([(18, 44), (147, 190), (255, 316), (429, 473)],
+           lambda i, y: (422 if y < 400 else 724) if i < 291 else (881 if i < 448 else 1212)),
+    'a2': ([(16, 46), (96, 124), (172, 226)],
+           lambda i, y: 646 if i <= 200 or y < 400 else 1066),
+}
+TR, FULL = CLIPS[clip]
 R = pickle.load(open(an, 'rb')); N = len(R); cv2.setNumThreads(1)
 
 def settled():
@@ -52,8 +59,7 @@ def srcpos():
 
 def fulls(i, hulls):
     """full height of each card, to tell a real bottom edge from one still unrolling"""
-    if i < 291: return [422 if cv2.boundingRect(c)[1] < 400 else 724 for c in hulls]
-    return [881 if i < 448 else 1212] * len(hulls)
+    return [FULL(i, cv2.boundingRect(c)[1]) for c in hulls]
 
 def one(i):
     f = cv2.cvtColor(cv2.imread(f'{fdir}/f{i + 1:04d}.png'), cv2.COLOR_BGR2RGB)
