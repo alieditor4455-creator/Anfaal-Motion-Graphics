@@ -25,6 +25,7 @@ import { JunoChaos3D, C3D_FRAMES, C3D_FPS } from "./Juno/Chaos3D";
 import { JunoChaos, JunoChaosGlass, CHAOS_FRAMES, CHAOS_FPS } from "./Juno/Chaos";
 
 import { HubBoxTailor, TAILOR_FRAMES, TAILOR_FPS } from "./HubBox/Tailor";
+import { HubBoxCarriers, CARRIERS_FRAMES, CARRIERS_FPS } from "./HubBox/Carriers";
 export const RemotionRoot: React.FC = () => (
   <>
     <Composition id="AnfaalReel" component={AnfaalReel} durationInFrames={AN_FRAMES} fps={30} width={1080} height={1920} />
@@ -56,5 +57,6 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="JunoNoDave" component={JunoNoDave} durationInFrames={JUNO_FRAMES} fps={JUNO_FPS} width={1080} height={1920} />
     <Composition id="JunoDark" component={JunoDark} durationInFrames={JUNO_FRAMES} fps={JUNO_FPS} width={1080} height={1920} />
     <Composition id="HubBoxTailor" component={HubBoxTailor} durationInFrames={TAILOR_FRAMES} fps={TAILOR_FPS} width={1080} height={1920} />
+    <Composition id="HubBoxCarriers" component={HubBoxCarriers} durationInFrames={CARRIERS_FRAMES} fps={CARRIERS_FPS} width={1080} height={1920} />
   </>
 );
