@@ -14,7 +14,7 @@ const pr = (t: number, a: number, b: number, e = EASE) =>
 const LOGOS = ["dpd", "ups", "royalmail", "gls", "hermes", "asendia", "postnord", "dhl"];
 const TILE = 196, GAP = 34, COLS = 4;
 const GW = COLS * TILE + (COLS - 1) * GAP, GH = 2 * TILE + GAP;
-const GX = 540 - GW / 2, GY = 1170 - GH / 2;
+const GX = 540 - GW / 2, GY = 1040 - GH / 2;
 
 export const HubBoxCarriers: React.FC = () => {
   const t = useCurrentFrame() / CARRIERS_FPS;
