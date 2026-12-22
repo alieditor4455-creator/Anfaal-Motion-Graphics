@@ -28,7 +28,7 @@ const mixHex = (a: string, b: string, p: number) => {
 
 // HubBox widget palette (from their site)
 const PANEL = "#141c20", ROW = "#1b2429", SECT = "#2a3439", LINE = "rgba(255,255,255,.09)", TXT = "#EEF1F2", MUT = "rgba(238,241,242,.6)";
-const PINK = "#E8336B", BRAND = "#2FBF9F";
+const PINK = "#E8336B", BRAND = PINK;
 const W = 720, H = 890, X = 540 - W / 2, Y = 1095 - H / 2;   // centred in the space below the caption
 const T0 = 1.12;
 const OPT = [{ t: 1.6, label: "Brand styles" }, { t: 2.1, label: "Custom text" }, { t: 2.6, label: "Shipping rates" }, { t: 3.1, label: "Filtering" }];
